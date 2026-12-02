@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=1fef50892f5d5633f92b54d94bd2e857"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>window.FB_CFG={"apiKey": "AIzaSyCNopC22AYHHkqBeyuQKg9DyOd7st4Tv1c", "authDomain": "jongno-smartbin-b5d89.firebaseapp.com", "projectId": "jongno-smartbin-b5d89", "storageBucket": "jongno-smartbin-b5d89.firebasestorage.app", "messagingSenderId": "696066711538", "appId": "1:696066711538:web:a0d7f896588664e9ca956b"};
 /* 관리자 계정 이메일 목록: 바꾸려면 여기와 Firestore 보안 규칙을 함께 고치세요 */
-window.FB_ADMINS=["admin@jongno-bin.kr"];</script>
+window.FB_ADMINS=["admin@jongno-bin.kr"];window.FB_NOLOGIN=true;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
 :root{
@@ -1456,7 +1456,7 @@ async function saveLabel(s,q){try{await Promise.all(["bold 30px","20px"].map(w=>
   x.font="20px 'Noto Sans KR',sans-serif";x.fillStyle="#5B6872";x.fillText("QR을 찍으면 상태 확인과 민원 신고를 할 수 있습니다",300,632);x.font="15px sans-serif";x.fillText("Scan · 扫码 · スキャン: status & report / 状态·举报 / 状態·報告",300,660);x.font="bold 22px monospace";x.fillStyle="#16212A";x.fillText(q.code,300,698);
   x.font="16px 'Noto Sans KR',sans-serif";x.fillStyle="#5B6872";x.fillText(s.addr.slice(0,36),300,736);
   const blob=await new Promise(r=>c.toBlob(r,"image/png"));
-  if(!downloads){toast("이 화면에서는 파일 저장을 지원하지 않습니다.");return}
+  if(!downloads){if(window.claude&&typeof window.claude.use==="function"){toast("이 화면에서는 파일 저장을 지원하지 않습니다.");return} const u=URL.createObjectURL(blob),ln=document.createElement("a");ln.href=u;ln.download=`${q.code}.png`;document.body.appendChild(ln);ln.click();ln.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("라벨 이미지를 저장했습니다.");return}
   try{await downloads.save({filename:`${q.code}.png`,data:blob})}catch(err){if(err&&err.code!=="declined")toast("저장하지 못했습니다.")}}
 
 /* ================= STATS ================= */
@@ -1537,7 +1537,7 @@ $("#ft-rules").addEventListener("submit",async e=>{e.preventDefault();const f=e.
   try{await saveCfg(c);$("#r-thr").value=c.thr;$("#r-thr-o").textContent=c.thr+"%";fillDepots();toast("운영 기준을 저장했습니다.");tick()}catch(err){fail()}});
 async function renderAdminInfo(){const el=$("#ft-admin");
   el.innerHTML=`<div class="grid g2" style="max-width:980px"><div class="card"><h2>현재 접속 계정</h2><dl class="kv"><dt>권한</dt><dd>${S.canAdmin?"관리자 (편집 권한)":"조회"}</dd><dt>모드</dt><dd>${S.mode==="live"?"실데이터 저장":"미리보기 (저장 안 됨)"}</dd><dt>이름</dt><dd id="me-name">-</dd></dl>
-    ${window.FB?`<p class="note mt">로그인 계정: ${esc(S.user||"")}<br>관리자 계정은 index.html의 FB_ADMINS와 Firestore 보안 규칙에서 정합니다. 미화원 계정은 Firebase Authentication에서 st번호@jongno-bin.kr 형식으로 만듭니다.</p><div class="row mt"><button class="btn sm" data-seed="staff">예시 담당자 8명 등록</button><button class="btn sm" data-seed="reports">예시 민원 48건 넣기</button></div>`:`<p class="note mt">관리자 추가와 해제는 이 페이지의 공유 메뉴에서 합니다. 편집 권한을 받은 사람은 이 화면을 쓸 수 있고, 보기 권한만 있는 사람은 시민용 지도와 QR 신고 화면만 씁니다.</p>`}</div>
+    ${window.FB?`<p class="note mt">${window.FB_NOLOGIN?"로그인 없이 누구나 관리 기능을 쓸 수 있는 시연용 설정입니다. 데이터는 Firebase에 저장됩니다.":`로그인 계정: ${esc(S.user||"")}<br>관리자 계정은 index.html의 FB_ADMINS와 Firestore 보안 규칙에서 정합니다.`}</p><div class="row mt"><button class="btn sm" data-seed="staff">예시 담당자 8명 등록</button><button class="btn sm" data-seed="reports">예시 민원 48건 넣기</button></div>`:`<p class="note mt">관리자 추가와 해제는 이 페이지의 공유 메뉴에서 합니다. 편집 권한을 받은 사람은 이 화면을 쓸 수 있고, 보기 권한만 있는 사람은 시민용 지도와 QR 신고 화면만 씁니다.</p>`}</div>
    <div class="card"><h2>저장된 데이터</h2><dl class="kv"><dt>민원</dt><dd>${S.reports.length}건</dd><dt>담당자</dt><dd>${S.staff.length}명</dd><dt>수거 일정</dt><dd>${S.schedules.length}건</dd><dt>수거 기록</dt><dd>${S.logs.length}건</dd><dt>QR 기록</dt><dd>${Object.keys(S.qr).length}곳 (나머지는 가상 초기값)</dd><dt>시설 정보 수정</dt><dd>${Object.keys(S.fac).length}곳</dd></dl></div>
    <div class="card" style="grid-column:1/-1"><h2>데이터 출처와 가정</h2><p class="note" style="margin:0">쓰레기통 위치는 2025년 종로구 가로쓰레기통 전체 현황(364대, 148곳)을 지오코딩한 자료입니다. 모든 쓰레기통을 태양광 압축형 스마트 쓰레기통으로 교체했다고 가정하고, 적재량, 압축, 배터리, 장비 이상은 시간대별 유동 패턴에 따라 만든 가상 센서 값입니다. 정기 수거는 지점별 하루 또는 이틀 간격으로 가정했습니다. 담당자와 과거 민원은 프로토타입용 예시입니다.</p></div></div>`;
   if(userCap&&userCap.me){try{const me=await userCap.me();if(me&&me.name)$("#me-name").textContent=me.name}catch(e){}}}
@@ -1928,7 +1928,7 @@ async function submitReport(btn){const s=SITE[S.pubSel],R=S.rep; if(!s||!R||!R.k
     S.doneNo=r.no;S.doneKind=R.kind;S.rep=null;addMyRep(r.no,s.id);S.pv.mode="done";renderPub(true)}catch(err){btn.disabled=false;toast(t("sendfail"))}}
 
 /* ---- location ---- */
-const inJongno=(lat,lng)=>lat>37.562&&lat<37.603&&lng>126.952&&lng<127.028;
+const inJongno=(lat,lng)=>lat>37.541&&lat<37.640&&lng>126.917&&lng<127.036;
 let watchId=null,firstFix=true;
 function stopGeo(){if(watchId!=null&&navigator.geolocation){try{navigator.geolocation.clearWatch(watchId)}catch(e){}}watchId=null}
 function startGeo(){ if(!navigator.geolocation){S.geoCard="nogeo";renderPub(false);renderGeoCard();return}
@@ -2406,6 +2406,11 @@ function fbBoot(){
   db.doc("config/main").onSnapshot(sn=>{ok();if(sn.exists){S.cfg={...CFG0,...sn.data()};$("#r-thr").value=S.cfg.thr;$("#r-thr-o").textContent=S.cfg.thr+"%";fillDepots()}tick()},()=>{});
   db.doc("config/siting").onSnapshot(sn=>{if(sn.exists){S.siting=(sn.data()||{}).g||{}}if(S.page==="siting")renderSiting(true)},()=>{});
   let staffSubs=[];
+  if(window.FB_NOLOGIN){S.role="admin";S.canAdmin=true;S.user="";$("#g-user").textContent="관리자";$("#g-logout").classList.add("hidden");
+    sub("staff",L=>{S.staff=L.sort((a,b)=>a.id.localeCompare(b.id))});
+    sub("schedules",L=>{S.schedules=L},db.collection("schedules").orderBy("createdAt","desc").limit(60));
+    sub("logs",L=>{S.logs=L},db.collection("logs").orderBy("at","desc").limit(1000));
+    route();return}
   firebase.auth().onAuthStateChanged(u=>{staffSubs.forEach(f=>f()); staffSubs=[];
     const em=((u&&u.email)||"").toLowerCase(); S.user=em;
     S.role=(window.FB_ADMINS||[]).includes(em)?"admin":/^st\d+@jongno-bin\.kr$/.test(em)?"worker":(u?"none":null);
